@@ -1,7 +1,5 @@
 # :scroll: Bill of Materials *REVA*:
 
-[Raw File](OTP-22_oScale_BOM_REVA.csv)
-
 |Designator|Comment|Quantity|
 |---|---|:---:|
 |C1, C2, C3, C4|22 pF|4|
