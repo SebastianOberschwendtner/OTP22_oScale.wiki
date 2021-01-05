@@ -1,0 +1,23 @@
+@startuml ACT_Task_SYS
+title Activity Diagram **Task_SYS**\n
+
+start
+:Sample User Input;
+:Sample SoC of Battery;
+if (**Init**) then (yes)
+    :Initialize;
+    :Next State = **Idle**;
+elseif (**Idle**) then (yes)
+    :Decode User Input;
+    :Set Next State;
+elseif (**Manual**) then (yes)
+    :Decode User Input;
+    :Set Next State;
+elseif (**Settings**) then (yes)
+    :Decode User Input;
+    :Set Next State;
+endif
+:Draw GUI every n //TaskTicks//;
+stop
+
+@enduml

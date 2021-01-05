@@ -1,0 +1,68 @@
+@startuml TIM_Main
+title **Main Timing Diagram** for oScale\n
+
+robust "SysTick" as CLK
+robust "**Scheduler**" as SCH
+robust "**Task_ADC**" as ADC
+robust "**Task_Disp**" as DISP
+robust "**Task_GUI**" as GUI
+
+CLK is Idle
+SCH is Idle
+ADC is Idle
+DISP is Idle
+GUI is Idle
+
+@0
+CLK is {Idle,Active}
+CLK -> SCH: Interrupt
+SCH is Active
+ADC is Idle
+DISP is Idle
+GUI is Idle
+
+@+20
+SCH is Idle
+ADC is Active
+
+@+40
+ADC is Idle
+GUI is Active
+
+@+100
+GUI is Idle
+DISP is {Idle,Active}
+
+@200
+CLK -> SCH: Interrupt
+DISP is Idle
+SCH is Active
+
+@+20
+SCH is Idle
+ADC is Active
+
+@+40
+ADC is Idle
+GUI is Active
+
+@+10
+GUI is Idle
+DISP is {Idle,Active}
+
+@400
+CLK -> SCH: Interrupt
+DISP is Idle
+SCH is Active
+
+@+20
+SCH is Idle
+ADC is Active
+
+@+40
+ADC is Idle
+DISP is {Idle,Active}
+
+@GUI
+@60 <-> @160 : Maximum Execution Time for **GUI**
+@enduml

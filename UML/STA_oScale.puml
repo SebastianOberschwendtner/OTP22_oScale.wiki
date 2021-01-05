@@ -1,0 +1,42 @@
+@startuml STA_oScale
+title State Diagram of oScale\n
+hide empty description
+state "Brewing General" as Brew1{
+    [*] -> Zero
+    Zero -> Wait: User Input
+    Wait --> Timing: Flowrate > Threshold_Start
+    Timing --> Finished: Flowrate < Threshold_Stop
+    Finished -> [*]: User Input
+
+    Zero: Place Cup on Scale
+    Zero: Zero the Weight of the Cup
+    Wait: Wait until the delicious coffee
+    Wait: starts to pour.
+}
+
+[*] -> Init
+Init -> Idle: Always
+Idle -> Manual: User Input
+Manual -> Idle: User Input
+Idle --> Brew1: User Input
+Brew1 --> Idle: Brew Finished
+Idle -u-> Settings: User Input
+Settings -d-> Idle: User Input
+Settings -> Calibration: User Input
+Calibration -> Settings: Finished Calibration
+
+
+
+Init: Initialize Data
+Init: Initialize System
+Init: Initialize Peripherals
+
+Idle: Wait for User Input
+Idle: Displays Choices for the User
+
+Settings: - Perform Calibration
+Settings: - Set Auto-Off Time
+Settings: - Set Flow Start Threshold
+Settings: - Set Flow Stop Threshold
+
+@enduml

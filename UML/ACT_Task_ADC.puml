@@ -1,0 +1,13 @@
+@startuml ACT_Task_ADC
+title Activity Diagram **TASK_ADC**\n
+
+start
+:Sample ADC;
+:Apply Filter (Average);
+note right
+**Filter Parameters:**
+- N<sub>Samples</sub> = 16
+end note
+stop
+
+@enduml

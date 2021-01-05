@@ -1,0 +1,29 @@
+@startuml ACT_Main
+title Activitiy Diagram  **Main.c**\n
+
+start
+:Initialize System;
+:Initialize Tasks;
+:Initialize Scheduler;
+repeat
+:Get Schedule;
+note left
+    Scheduler is updated 
+    in an **interrupt** routine
+    of TIM0.
+end note
+if (Run **TASK0**?) then (yes)
+    :Task_Disp;
+    :Task_GUI;
+endif
+if (Run **TASK1**?) then (yes)
+    :Task_ADC; 
+endif
+if (Run **TASK2**?) then (yes)
+    :Task_SYS;
+endif
+:Free Running Tasks;
+repeat while (Loop forever)
+stop
+
+@enduml

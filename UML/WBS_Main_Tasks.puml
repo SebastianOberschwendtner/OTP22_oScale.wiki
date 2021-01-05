@@ -1,0 +1,25 @@
+@startwbs WBS_Main_Tasks
+title Main Tasks of oScale\n
++ oScale Tasks
+++ Aquire Weight
++++ Sample ADC
++++ Filter Samples
++++ Convert to Weight
++++ Compute Flow Rate
+++ Time the Brew
++++ Start/Stop Counting
+++ Display Data
++++ Draw Status Bar
++++ Draw GUI Data
+++++ Get the View Mode
+++++ Draw Content
++++ Draw Key Functions
+++ System Functions
++++ Read User Keys
++++ Get Battery Status
+++++ Read Battery Voltage
+++++ Calculate SoC
++++ Set System State
+++ Interact with User
+
+@endwbs

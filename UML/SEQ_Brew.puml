@@ -1,0 +1,52 @@
+@startuml SEQ_Brew
+title Sequence Diagram of Brewing an Espresso\n
+actor User
+participant "Task_ADC" as ADC order 30
+participant "TASK_SYS" as SYS order 10
+participant "TASK_GUI" as GUI order 20
+participant "TASK_TIM" as TIM order 40
+participant "TASK_Disp" as DISP order 25
+
+
+activate ADC
+ADC -> GUI: Averaged Weight Sample
+
+activate GUI
+GUI -> DISP: Draw New Data
+deactivate GUI
+activate DISP
+User -> SYS: Press Button
+deactivate DISP
+activate SYS
+SYS -> SYS: Decode Button Press
+SYS -> GUI: Set Weight to Zero
+deactivate SYS
+activate GUI
+ADC -> GUI: Averaged Weight Sample
+GUI -> DISP: Draw New Data
+deactivate GUI
+activate DISP
+ADC -> SYS: New Flowrate
+deactivate DISP
+activate SYS
+ADC -> GUI: Averaged Weight Sample
+activate GUI
+SYS -> TIM: Start Timing
+deactivate SYS
+activate TIM
+GUI -> DISP: Draw New Data
+deactivate GUI
+activate DISP
+...
+ADC -> SYS: New Flowrate
+deactivate DISP
+activate SYS
+ADC -> GUI: Averaged Weight Sample
+activate GUI
+SYS -> TIM: Stop Timing
+deactivate SYS
+deactivate TIM
+GUI -> DISP: Draw New Data
+deactivate GUI
+activate DISP
+@enduml
