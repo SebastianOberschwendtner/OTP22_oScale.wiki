@@ -1,7 +1,7 @@
 # [Home](home)
 
 ## Hardware
-### [BOM](10_Hardware/bom)
+### [BOM](bom)
 
 ## Software
 ### [Build Configuration]()
@@ -10,8 +10,8 @@
 - [Tasks]()
 ### [DAQ]()
 - [ADC]()
-- [Filtering](20_Software/filtering)
-### [Timing](20_Software/timing)
+- [Filtering](filtering)
+### [Timing](timing)
 
 # Function Reference
 ### [Index]()
