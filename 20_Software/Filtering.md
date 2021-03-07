@@ -27,14 +27,17 @@ Recursive filters which use previous *samples* <u>and</u> previous filtered *val
 > The filter order in the filter library is **limited** to 2!
 
 The general filter equation is:
-- a<sub>0</sub> y<sub>0</sub> + a<sub>1</sub> y<sub>1</sub> + a<sub>2</sub> y<sub>2</sub> = b<sub>0</sub> x<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub>  
+
+- <b>a<sub>0</sub> y<sub>0</sub> + a<sub>1</sub> y<sub>1</sub> + a<sub>2</sub> y<sub>2</sub> = b<sub>0</sub> x<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub> </b>
 
 In general, the equation is normalized so that *a<sub>0</sub> = 1.0*. Then the equation can be simplified:
-- y<sub>0</sub> = b<sub>0</sub> x<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub> - a<sub>1</sub> y<sub>1</sub> - a<sub>2</sub> y<sub>2</sub> 
+
+- <b> y<sub>0</sub> = b<sub>0</sub> x<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub> - a<sub>1</sub> y<sub>1</sub> - a<sub>2</sub> y<sub>2</sub> </b>
 
 The negative sign of the a-coefficients can be moved "inside" the definition/calculation of the coefficients. This results in only positive coefficients for most filter types. It is then sufficient to use unsigned data types for the coefficients and get that extra bit of range/resolution. :wink:
 The filter equation is then defined as:
-- <b>y<sub>0</sub> = b<sub>0</sub> x<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub> + a<sub>1</sub> y<sub>1</sub> + a<sub>2</sub> y<sub>2</sub></b>
+
+- <b> y<sub>0</sub> = b<sub>0</sub> x<sub>0</sub> + b<sub>1</sub> x<sub>1</sub> + b<sub>2</sub> x<sub>2</sub> + a<sub>1</sub> y<sub>1</sub> + a<sub>2</sub> y<sub>2</sub></b>
 
 ## PT1
 > Type: **IIR**, 1<sup>st</sup> Order 
@@ -83,3 +86,22 @@ The filter library implements different filter structs depending on the bit size
 
 ## Coefficient Scaling
 The coefficient scaling is based on the application note [*AVR223*](http://ww1.microchip.com/downloads/en/AppNotes/doc2527.pdf) from <i>Atmel<sup>&reg;</sup></i> on the design of digital filters with AVRs.
+
+Depending on the bit size of the sampled values, the filter coefficients are scaled to fit in the remaining available bits. Since the sum of the number of bits of the sampled values and the number of bits of the filter coefficients cannot exceed 28 for a 32-bit accumulator, the maximum bit size for the coefficients is:
+
+- <b> N<sub>Coeff</sub> = 28 - N<sub>Samples</sub> </b>
+
+When creating a filter instance, you have to specify the bit size of the sampled values and define the filter time constant, gain, and damping (for a general filter). The library then calculates the filter coefficients and tries to fit them in a value range which uses the remaining available bits by bitshifting. Bitshifting is used, because it is more efficient than multiplying and dividing. After calculating with the scaled coefficients, the result has to be divided by the scaling factor again or bitshifted in the opposite direction.
+
+The number of bits the coefficients are shifted is stored in `a[0]`, because for non-scaled coefficients this coefficient is 1 anyways. The formula for the discrete filter with coefficient scaling is then:
+
+- <b>k = a[0]</b>
+- <b>y<sub>0</sub> = [(b<sub>0</sub> << k) x<sub>0</sub> + (b<sub>1</sub> << k) x<sub>1</sub> + (b<sub>2</sub> << k) x<sub>2</sub> + (a<sub>1</sub> << k) y<sub>1</sub> + (a<sub>2</sub> << k) y<sub>2</sub>] >> k </b>
+
+The filter struct stores the scaled/bitshifted coefficients directly to save computation time and to fit the "floating" coefficients inside an integer variable. By applying and the scaling and using the index notation for the integer arrays, the filter equation becomes:
+
+- <b>y[0] = ( b[0] * x[0] + b[1] * x[1] + b[2] * x[2] + a[1] * y[1] + a[2] * y[2] ) >> a[0]</b>
+
+As a quick side note: With this coefficient scaling, the results which are stored within the accumulator have effectively a fixed point resolution. This resolution is needed to capture the influence of small changes of the sample values, which would otherwise get lost due to rounding errors.
+
+:nerd_face: When the number of shifted bits is higher than **a multiple of 8**, you can use the array indexing of the accumulator *union* to efficiently access higher *MSBs* and save bitshift operations.
