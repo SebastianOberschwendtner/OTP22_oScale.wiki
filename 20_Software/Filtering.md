@@ -119,17 +119,17 @@ In the following figure, you can see the simulated step response of a PT1 filter
 > The following plots are created using the python :snake: filter simulation **SampleFilter.py** 
 > &rArr; Read the documentation [here](samplefilter).
 
-![Figure 1](../Figures/PT1_BigStepResponse_0ExtraBits.png)
+![Figure 1](./Figures/PT1_BigStepResponse_0ExtraBits.png)
 
 The filter response behaves like you expect from a PT1 filter, but the step value of *4000* is not quite reached until the end. This effect gets more severe the smaller the step value gets:
 
-![Figure 2](../Figures/PT1_SmallStepResponse_0ExtraBits.png)
+![Figure 2](./Figures/PT1_SmallStepResponse_0ExtraBits.png)
 
 In this response plot, you can see the rounding errors taking affect in the calculations. The slope during the rise of the filtered signal is split into linear pieces. The error of the end value of the filtered signal compared to the step value is **more than 10%**.
 
 The next plot shows this influence for different amplitudes of the input step value. The step response for one amplitude is calculated and the settled value is compared to the actual input value:
 
-![Figure 3](../Figures/PT1_SettledValues_0ExtraBits.png)
+![Figure 3](./Figures/PT1_SettledValues_0ExtraBits.png)
 
 > After each step simulation the filter was reset.
 
