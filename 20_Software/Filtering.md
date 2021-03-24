@@ -131,7 +131,7 @@ The next plot shows this influence for different amplitudes of the input step va
 
 ![Figure 3](./Figures/PT1_SettledValues_0ExtraBits.png)
 
-> After each step simulation the filter was reset.
+> The filter was reset after each simulated step.
 
 The y-value of each dot in this figure represents the settled value of the discrete filter compared to the actual step value, which is the x-value of each dot.
 You can see how the error for the step response increases for smaller step values.
@@ -139,3 +139,53 @@ You can see how the error for the step response increases for smaller step value
 This error can be minimized by splitting the scaling of the filter coefficients into multiple parts, to increase the internal resolution and use the bit size of the accumulator more efficient.
 
 ### Splitting of Coefficient Scaling
+The discussed coefficient scaling methods stores the filtered value with the same resolution (bit size) as the input samples. This means that there is information lost after rescaling the accumulator value back to the initial bit size.
+
+You can increase the resolution of the filter by increasing the bit size of the stored filter values. This effectively splits the scaling for the filter denominator (a-) coefficients into two parts:
+- Keep one part of the scaling stored within the filtered values *y*.
+- Use a sufficient number of bits to scale the coefficient to increase the resolution if the coefficient.
+
+&rArr; **The total amount of the scaling has to be same as the scaling for the denominator coefficients!**
+
+This concepts becomes clear when looking at the modified equation for the filter.
+To keep things short, the equation for a PT1 filter is used. This means that the filter coefficients b<sub>1</sub>, b<sub>2</sub>, and a<sub>1</sub> are 0.
+The filter equation with the split scaling for the y values is then:
+-  y<sub>0</sub> = [(b<sub>0</sub> <b><< k</b>) x<sub>0</sub> + (a<sub>1</sub> <b><< k</b>) y<sub>1</sub> ] <b>>> k</b> 
+
+By splitting **k** for the a-coefficients such that: <b> k = l + m </b>, then you can rewrite the equation:
+-  y<sub>0</sub> = [(b<sub>0</sub> <b><< k</b>) x<sub>0</sub> + (a<sub>1</sub> <b><< l</b>) (y<sub>1</sub> <b><< m</b>)] <b>>> (l + m)</b> 
+-  (y<sub>0</sub> <b> << m</b>) = [(b<sub>0</sub> <b><< k</b>) x<sub>0</sub> + (a<sub>1</sub> <b><< l</b>) (y<sub>1</sub> <b><< m</b>)] <b>>> l</b> 
+
+The scaled y-values are stored with their extended size to increase the filter resolution. With those filter values <b>y<sub>i</sub>\* = y<sub>i</sub> << m</b>, the filter equation is:
+-  <b>y<sub>0</sub>\*</b> = [(b<sub>0</sub> <b><< k</b>) x<sub>0</sub> + (a<sub>1</sub> <b><< l</b>) <b>y<sub>1</sub>\*</b>] <b>>> l</b> 
+
+The actual filter value is obtained by shifting the internal y-value by **m**. Therefore, **m** effectively denotes the number of *extra bits* used for storing the filter calculations. The array data type for the filtered values has to be chosen to fit those extra bits. 
+
+&rArr; In the current implementation the bit size is 32. Although this cannot be completely utilized, because the accumulator is also "just" 32 bit and could overflow when using the full bit range.
+You still have to make sure that the sum of the bits of the a-coefficient and the y-value does **not exceed** 28 bits! (You could argue in the PT1 case, that there are only 2 additions. So the maximum bit size for one summand can be 30 bits instead of 28...)
+
+You can see the effect of the split coefficient scaling for different numbers of extra bits on the previously discussed filter in the following plot:
+
+![Figure 4](./Figures/PT1_SettledValues_ComparisonExtraBits.png)
+
+This plot shows the deviation from the nominal step input compared to the actual settled value for different amplitudes of the input step. (Same idea as in *Figure 3*.) You can see that the performance for smaller input steps has improved by increasing the number of extra bits for the intermediate calculation results. 
+
+But the accuracy for bigger step amplitudes decreases with more extra bits, because by increasing the bit size for the y-values you have to decrease the size of the a-coefficients, which effectively decreases their resolution. There comes a break even point where the increased resolution of the y-values is cancelled by the decreased resolution of the a-coefficients.
+
+This effect can be seen in the next plot:
+
+![Figure 5](./Figures/PT1_SettledValues_vs_ExtraBits_Step4000.png)
+
+This plot compares the settled filter values for a step amplitude of *4000* to different numbers of extra bits. You can see the accuracy loss when the number of extra bits increases beyond 6. So the positive effect of the extra bits is not visible here inherently.
+
+When selecting the optimum number of extra bits, you also have to consider the step response for small step amplitudes. The effect of this can be seen in the next plot:
+
+![Figure 6](./Figures/PT1_SettledValues_vs_ExtraBits_Step200.png)
+
+The step amplitude of this comparison is *200*. You can see that the use of extra bits increases the accuracy of the filter until the negative effect of the a-coefficients decreases the accuracy again.
+The investigated filter has its best performance when using **4** extra bits for the y-values.
+
+&rArr; This value will vary depending on the filter type and sample bit size!
+
+One limitation of the accuracy of the filter implementation is also the limited size of the accumulator with 32 bits. The precision could be improved by using 64 bits here. But after all the filter library is intended to run on a 8-bit microcontroller. :sweat_smile:
+So maybe there are better platforms for doing high performance DSP.
